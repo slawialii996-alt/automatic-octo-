@@ -3,7 +3,7 @@ name: Build SPDIR VPN APK
 on:
   push:
     paths:
-      - 'SPDIR_source_part*.bin'
+      - 'SPDIR_source_part*'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -16,7 +16,7 @@ jobs:
 
       - name: Reassemble source archive
         run: |
-          cat SPDIR_source_part1.bin SPDIR_source_part2.bin SPDIR_source_part3.bin > source.zip
+          cat SPDIR_source_part* > source.zip
           unzip -tq source.zip
           unzip -q source.zip -d .
 
