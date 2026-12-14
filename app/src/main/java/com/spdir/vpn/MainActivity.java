@@ -49,14 +49,14 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams orbLp = new LinearLayout.LayoutParams(-1,-2); orbLp.topMargin=dp(38); root.addView(orb,orbLp);
         status = text("Not connected",20,Color.WHITE,true); status.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(-1,-2); statusLp.topMargin=dp(16); root.addView(status,statusLp);
-        TextView note = text("Connect using the server profile included in this build.",14,Color.rgb(165,181,208),false);
+        TextView note = text("Starts the local VPN tunnel. A working server profile is required for internet access.",14,Color.rgb(165,181,208),false);
         note.setGravity(Gravity.CENTER); note.setPadding(0,dp(10),0,dp(24)); root.addView(note,new LinearLayout.LayoutParams(-1,-2));
         Button connect = new Button(this); connect.setText("CONNECT"); connect.setTextSize(16); connect.setAllCaps(false);
         connect.setOnClickListener(v -> requestVpnPermission()); root.addView(connect,new LinearLayout.LayoutParams(-1,dp(54)));
         Button disconnect = new Button(this); disconnect.setText("DISCONNECT"); disconnect.setTextSize(16); disconnect.setAllCaps(false);
         disconnect.setOnClickListener(v -> { Intent stop=new Intent(this,SpdirVpnService.class).setAction(SpdirVpnService.ACTION_DISCONNECT); startService(stop); setStatus("Disconnecting…",Color.rgb(255,205,95)); });
         LinearLayout.LayoutParams disconnectLp=new LinearLayout.LayoutParams(-1,dp(54)); disconnectLp.topMargin=dp(12); root.addView(disconnect,disconnectLp);
-        TextView footer=text("SPDIR VPN • Use only with an authorized VPN server.\nThis experimental build is not yet verified on a device.",11,Color.rgb(112,132,166),false);
+        TextView footer=text("SPDIR VPN • Use only with an authorized VPN server.\nServer reachability and real VPN traffic are not verified in this build.",11,Color.rgb(112,132,166),false);
         footer.setGravity(Gravity.CENTER); footer.setPadding(0,dp(36),0,0); root.addView(footer,new LinearLayout.LayoutParams(-1,-2));
         scroll.addView(root); setContentView(scroll);
     }
