@@ -30,9 +30,9 @@ public class SpdirVpnService extends VpnService {
     private boolean stopping;
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if(intent!=null && ACTION_DISCONNECT.equals(intent.getAction())) { stopTunnel(); stopSelf(startId); return START_NOT_STICKY; }
-        if(core!=null && core.getIsRunning()) { updateNotification("Connected"); broadcastStatus("Connected"); return START_NOT_STICKY; }
+        if(core!=null && core.getIsRunning()) { updateNotification("Tunnel started — server not verified"); broadcastStatus("Tunnel started — server not verified"); return START_NOT_STICKY; }
         createNotificationChannel(); startForeground(NOTIFICATION_ID,buildNotification("Starting secure tunnel")); broadcastStatus("Starting connection");
-        try { startCore(); updateNotification("Connected"); broadcastStatus("Connected"); }
+        try { startCore(); updateNotification("Tunnel started — server not verified"); broadcastStatus("Tunnel started — server not verified"); }
         catch(Exception e) {
             Log.e(TAG,"Unable to start Xray tunnel",e); updateNotification("Connection failed — check server profile");
             String failure="Connection failed: "+safeMessage(e); stopTunnel(); broadcastStatus(failure); stopSelf(startId);
