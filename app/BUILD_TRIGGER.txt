@@ -1,0 +1,3 @@
+SPDIR VPN 0.7 cloud build trigger.
+This commit requests the existing GitHub Actions Android APK workflow.
+The current v2ray_config.json still contains a placeholder endpoint and is NOT the original Austria server profile. A successful APK build does not establish working VPN connectivity.
