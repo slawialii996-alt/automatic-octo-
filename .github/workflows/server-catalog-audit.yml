@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL 'https://raw.githubusercontent.com/gokussj092/NSKSDKLDLDLDMDNDNDNNDNDNDNDNDNDNDNDNDMDM/b66fd18dce1a51d932a32776696ca4a190a3eaac/decoders/Python/apps/OSP_Tunnel/OSP_Tunnel.py' -o OSP_Tunnel.py
-          curl -fsSL 'https://raw.githubusercontent.com/gokussj092/NSKSDKLDLDLDMDNDNDNNDNDNDNDNDNDNDNDNDMDM/b66fd18dce1a51d932a32776696ca4a190a3eaac/decoders/Python/apps/OSP_Tunnel/OSP_Tunnel.py' -o OSP_Tunnel.py
+          curl -fsSL 'https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js' -o catalog.b64
           test -s OSP_Tunnel.py
           test -s catalog.b64
 
