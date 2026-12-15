@@ -1,0 +1,100 @@
+name: OSP server catalog audit
+
+on:
+  push:
+    branches:
+      - server-catalog-audit
+    paths:
+      - '.github/workflows/server-catalog-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  decode-and-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch pinned OSP decoder and live catalog
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://raw.githubusercontent.com/gokussj092/NSKSDKLDLDLDMDNDNDNDNDNDNDNDNDNDNDNDMDM/b66fd18dce1a51d932a32776696ca4a190a3eaac/decoders/Python/apps/OSP_Tunnel/OSP_Tunnel.py' -o OSP_Tunnel.py
+          curl -fsSL 'https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js' -o catalog.b64
+          test -s OSP_Tunnel.py
+          test -s catalog.b64
+
+      - name: Verify cryptography and decode catalog
+        run: |
+          set -euo pipefail
+          python OSP_Tunnel.py --self-test
+          python OSP_Tunnel.py --body catalog.b64 --out catalog.json > decoder.log
+          python - <<'PY'
+          import json, re, socket, time
+          from pathlib import Path
+          data=json.load(open("catalog.json", encoding="utf-8"))
+          servers=data.get("Servers") or []
+          report=[]
+          port_keys=set()
+          for s in servers:
+              if isinstance(s,dict):
+                  port_keys.update(k for k,v in s.items() if "port" in k.lower() and v not in (None,""))
+          report.append(f"Catalog version: {data.get('Version','unknown')}")
+          report.append(f"Servers decoded: {len(servers)}")
+          report.append(f"Networks decoded: {len(data.get('Networks') or [])}")
+          report.append("Port-related fields: "+(", ".join(sorted(port_keys)) if port_keys else "none found"))
+          ok=fail=unknown=0
+          for s in servers:
+              if not isinstance(s,dict): 
+                  continue
+              name=str(s.get("Name") or s.get("Subname") or "unnamed")
+              host=str(s.get("ServerIPHost") or "").strip()
+              if not host:
+                  unknown+=1
+                  report.append(f"UNKNOWN | {name} | no ServerIPHost")
+                  continue
+              port=None
+              for k,v in s.items():
+                  if "port" in k.lower():
+                      try:
+                          p=int(str(v).strip())
+                          if 1 <= p <= 65535: port=p; break
+                      except Exception: pass
+              if port is None:
+                  m=re.search(r":([0-9]{1,5})$",host)
+                  if m: port=int(m.group(1)); host=host[:m.start()]
+              if port is None:
+                  try:
+                      socket.getaddrinfo(host, None)
+                      unknown+=1
+                      report.append(f"DNS_OK_PORT_UNKNOWN | {name} | {host}")
+                  except Exception as e:
+                      fail+=1
+                      report.append(f"DNS_FAIL | {name} | {host} | {type(e).__name__}")
+                  continue
+              try:
+                  t=time.monotonic()
+                  with socket.create_connection((host,port),timeout=4): pass
+                  ms=round((time.monotonic()-t)*1000)
+                  ok+=1
+                  report.append(f"TCP_OPEN | {name} | {host}:{port} | {ms}ms")
+              except Exception as e:
+                  fail+=1
+                  report.append(f"TCP_FAIL | {name} | {host}:{port} | {type(e).__name__}")
+          report += ["",f"TCP open: {ok}",f"Failed DNS/TCP: {fail}",f"Not fully testable (no port): {unknown}",
+                     "NOTE: TCP/DNS reachability only; this is not a VPN tunnel/authentication test."]
+          Path("server-audit.txt").write_text("\n".join(report)+"\n",encoding="utf-8")
+          print("\n".join(report))
+          PY
+
+      - name: Upload sanitized audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: osp-server-audit
+          path: server-audit.txt
+          if-no-files-found: error
+          retention-days: 7
